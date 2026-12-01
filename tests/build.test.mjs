@@ -357,3 +357,26 @@ test('experimental QBO pilot and fictional reference have explicit nonindexing r
  const reference=readFileSync(path.join(root,'dist','samples','sonomir-synthetic-reference-test-only.qbo'));
  assert.equal(reference.length,923);
 });
+
+test('static reader answers expose reproducible fixture and truthful evidence for search',()=>{
+ const tools=JSON.parse(readFileSync(path.join(root,'data/tools.json'),'utf8'));
+ for(const t of tools){
+  const html=read('tools/'+t.slug+'/index.html');
+  assert.match(html,/<meta property="og:title"/);
+  assert.match(html,/<meta property="og:description"/);
+  assert.doesNotMatch(html,/<meta property="og:url"/);
+  assert.doesNotMatch(html,/<link rel="canonical"/);
+  if(t.release==='read_only_tested'){
+   assert.match(html,/Reproduce the example/);
+   assert.match(html,/Expected transaction dates and signed USD amounts/);
+   assert.match(html,/net of \$107\.50/);
+   assert.match(html,/not customer or bank-issued data/);
+   assert.match(html,/No successful QuickBooks or Quicken import is implied/);
+   assert.match(html,/href="\/compatibility\/"/);
+   if(['qbo-to-csv','qbo-to-excel'].includes(t.slug)){
+    assert.match(html,/Sonomir fictional QBO/);
+    assert.match(html,/41984953445/);
+   }else assert.match(html,/Independent competitor-generated evidence is not recorded for this direction/);
+  }else assert.doesNotMatch(html,/Reproduce the example/);
+ }
+});
